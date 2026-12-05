@@ -6,7 +6,6 @@ public abstract class Worker {
     private final int id;
     private final String name;
 
-    private Warehouse warehouse;   
     private boolean onShift;
     private long shiftStart;
     private long shiftEnd;
@@ -57,16 +56,11 @@ public abstract class Worker {
         return fines;
     }
 
-    public Warehouse getWarehouse() {
-        return warehouse;
-    }
-
     public void fine(long amount) {
         fines += amount;
     }
 
-    void beginShift(Warehouse warehouse, long start, long end) {
-        this.warehouse = warehouse;
+    void beginShift(long start, long end) {
         this.shiftStart = start;
         this.shiftEnd = end;
         this.onShift = true;
@@ -96,7 +90,6 @@ public abstract class Worker {
         fines = Math.max(0, fines - gross);
         totalEarned += payout;
         onShift = false;
-        warehouse = null;
         return payout;
     }
 

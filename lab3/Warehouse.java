@@ -84,7 +84,7 @@ public class Warehouse {
             worker.fine(NO_SHOW_FINE);
             return ShiftResult.NO_SHOW;
         }
-        worker.beginShift(this, now, end);
+        worker.beginShift(now, end);
         if (!staff.contains(worker)) {
             staff.add(worker);
         }

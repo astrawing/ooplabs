@@ -87,6 +87,10 @@ public class Order {
         expectedDeliveryAt = t;
     }
 
+    void assignWarehouse(Warehouse warehouse) {
+        this.warehouse = warehouse;
+    }
+
     void setStatus(OrderStatus s) {
         status = s;
     }

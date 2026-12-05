@@ -21,10 +21,7 @@ public class DeliverySystem {
         return users.containsKey(user.getId());
     }
 
-    public static final CustomerDecision ALWAYS_ACCEPT = (missing, expected) -> true;
-    public static final CustomerDecision ALWAYS_DECLINE = (missing, expected) -> false;
-
-    public Order placeOrder(Order order, long now, CustomerDecision decision) {
+    public Order placeOrder(Order order, long now) {
         if (!isRegistered(order.getUser())) {
             throw new IllegalStateException("Пользователь не зарегистрирован");
         }
@@ -43,21 +40,18 @@ public class DeliverySystem {
             return order;
         }
         DeliveryEstimate estimate = best.get();
+        order.assignWarehouse(estimate.getWarehouse());
         order.setExpectedDeliveryAt(estimate.getDeliveredAt());
         order.log(now, estimate.getWarehouse() + " берёт заказ, ожидаемая доставка: "
                 + TimeUtil.format(estimate.getDeliveredAt()));
 
-        if (!estimate.isComplete()
-                && !decision.acceptPartial(estimate.getMissing(), estimate.getDeliveredAt())) {
+        int missingPositions = estimate.getMissing().size();
+        if (missingPositions > order.getUser().getToleratedMissingPositions()) {
             order.setStatus(OrderStatus.CANCELLED);
             order.log(now, "Нет товаров " + estimate.getMissing() + " — клиент отказался от заказа");
             return order;
         }
         estimate.getWarehouse().fulfil(order, estimate);
         return order;
-    }
-
-    public Order placeOrder(Order order, long now) {
-        return placeOrder(order, now, ALWAYS_ACCEPT);
     }
 }

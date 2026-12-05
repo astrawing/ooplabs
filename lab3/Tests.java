@@ -86,7 +86,7 @@ public class Tests {
     static void testCourierBusy() {
         DeliverySystem sys = new DeliverySystem();
         sys.addWarehouse(staffedWarehouse(1, new Location(1, 1), 1));
-        User u = new User(1, "Иван", new Location(4, 5));
+        User u = new User(1, "Иван", new Location(4, 5), 2);
         sys.registerUser(u);
         Order a = sys.placeOrder(u.createOrder(items(MILK, 1, BREAD, 1)), T9);
         Order b = sys.placeOrder(u.createOrder(items(MILK, 1, BREAD, 1)), T9);
@@ -112,7 +112,9 @@ public class Tests {
         User u = new User(1, "Иван", new Location(4, 5));
         sys.registerUser(u);
 
-        Order ok = sys.placeOrder(u.createOrder(items(MILK, 30, EGGS, 2)), T9, DeliverySystem.ALWAYS_ACCEPT);
+        User acceptingUser = new User(1, "Иван", new Location(4, 5), 2);
+        sys.registerUser(acceptingUser);
+        Order ok = sys.placeOrder(acceptingUser.createOrder(items(MILK, 30, EGGS, 2)), T9);
         check(ok.getStatus() == OrderStatus.DELIVERED, "частичный заказ выполнен");
         check(ok.getAccepted().size() == 1 && ok.getAccepted().get(MILK) == 20, "в заказ попало только то, что есть");
         check(w.getStock(MILK) == 0, "сток молока обнулился");
@@ -120,12 +122,13 @@ public class Tests {
         Warehouse w2 = staffedWarehouse(2, new Location(1, 1), 1);
         DeliverySystem sys2 = new DeliverySystem();
         sys2.addWarehouse(w2);
-        sys2.registerUser(u);
-        Order no = sys2.placeOrder(u.createOrder(items(MILK, 30)), T9, DeliverySystem.ALWAYS_DECLINE);
+        User decliningUser = new User(1, "Иван", new Location(4, 5));
+        sys2.registerUser(decliningUser);
+        Order no = sys2.placeOrder(decliningUser.createOrder(items(MILK, 30)), T9);
         check(no.getStatus() == OrderStatus.CANCELLED, "клиент отказался");
         check(w2.getStock(MILK) == 20, "при отказе сток не изменился");
 
-        Order none = sys2.placeOrder(u.createOrder(items(EGGS, 1)), T9);
+        Order none = sys2.placeOrder(decliningUser.createOrder(items(EGGS, 1)), T9);
         check(none.getStatus() == OrderStatus.REJECTED, "нет ни одного товара — заказ отклонён");
     }
 

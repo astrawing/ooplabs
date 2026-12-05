@@ -34,9 +34,11 @@ public class Main {
         north.assignShift(gleb, 8, t);
 
         User ivan = new User(1, "Иван", new Location(4, 5));
-        User olga = new User(2, "Ольга", new Location(48, 48));
+        User olga = new User(2, "Ольга", new Location(48, 48), 10);
+        User petr = new User(3, "Пётр", new Location(3, 3));
         system.registerUser(ivan);
         system.registerUser(olga);
+        system.registerUser(petr);
 
         Map<Product, Integer> items1 = new LinkedHashMap<>();
         items1.put(milk, 2);
@@ -46,14 +48,13 @@ public class Main {
         Map<Product, Integer> items2 = new LinkedHashMap<>();
         items2.put(eggs, 10);
         items2.put(milk, 1);
-        Order o2 = system.placeOrder(olga.createOrder(items2), t,
-                (missing, expected) -> {
-                    System.out.println("Не хватает: " + missing + ", доставка в " + TimeUtil.format(expected)
-                            + ". Клиент соглашается.");
-                    return true;
-                });
+        Order o2 = system.placeOrder(olga.createOrder(items2), t);
 
-        for (Order o : new Order[]{o1, o2}) {
+        Map<Product, Integer> items3 = new LinkedHashMap<>();
+        items3.put(milk, 25);
+        Order o3 = system.placeOrder(petr.createOrder(items3), t);
+
+        for (Order o : new Order[]{o1, o2, o3}) {
             System.out.println("\n" + o + " → " + o.getWarehouse());
             o.getLog().forEach(System.out::println);
         }
